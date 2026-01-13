@@ -1,0 +1,9 @@
+#ifndef IMAGERECOGNITION_MATRIX_H
+#define IMAGERECOGNITION_MATRIX_H
+
+class Matrix {
+public:
+private:
+};
+
+#endif //IMAGERECOGNITION_MATRIX_H
