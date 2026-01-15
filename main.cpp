@@ -79,6 +79,8 @@ int main() {
   Matrix::appendVector(wz1);
   Matrix::appendVector(wz2);
   Matrix::appendVector(wz3);
-  Matrix::dissimilarity(tst2);
+  Matrix::dissimilarity(tst2, Matrix::distance::euclides);
+  Matrix::dissimilarity(tst2, Matrix::distance::manhattan);
+  Matrix::dissimilarity(tst2, Matrix::distance::chebyshev);
   return 0;
 }

@@ -1,5 +1,8 @@
 #include "matrix.h"
+#include <cmath>
+#include <algorithm>
 #include <iostream>
+#include <limits>
 
 std::vector<std::vector<std::vector<int>>> Matrix::patternVectors;
 
@@ -7,49 +10,52 @@ void Matrix::appendVector(const std::vector<std::vector<int>>& vector) {
     patternVectors.push_back(vector);
 }
 
-void Matrix::dissimilarity(const std::vector<std::vector<int>>& vector) {
-    int measure[3] = { 0, 0, 0 };
-    for (int pay = 0; pay < vector.size(); pay++) {
-        for (int pax = 0; pax < vector[pax].size(); pax++) {
-            for (int i = 0; i < patternVectors.size(); i++) {
-                int odl_min = INT_MAX;
-                if (vector[pay][pax] == 1) {
-                    for (int pby = 0; pby < patternVectors[i].size(); pby++) {
-                        for (int pbx = 0; pbx < patternVectors[i][pby].size(); pbx++) {
-                            if (patternVectors[i][pby][pbx] == 1) {
-                                if (const int distance_current = abs(pay - pby) + abs(pax - pbx); distance_current < odl_min)
-                                    odl_min = distance_current;
-                            }
-                        }
+int Matrix::distances(const int pay, const int pax, const int pby,
+    const int pbx, const distance distance) {
+    const int r1 = std::abs(pay - pby);
+    const int r2 = std::abs(pax - pbx);
+
+    switch (distance) {
+        case distance::manhattan: return r1 + r2;
+        case distance::euclides: return static_cast<int>(std::sqrt(r1 * r1 + r2 * r2));
+        case distance::chebyshev: return std::max(r1,r2);
+    }
+    return 0;
+}
+
+int Matrix::sumMinDistances(const std::vector<std::vector<int>>& vectorA,
+    const std::vector<std::vector<int>>& vectorB,
+    const distance distanceType){
+    int res = 0;
+
+    for (int pay = 0; pay < vectorA.size(); pay++) {
+        for (int pax = 0; pax < vectorA[pay].size(); pax++) {
+            if (vectorA[pay][pax] != 1) continue;
+
+            int odl_min = std::numeric_limits<int>::max();
+
+            for (int pby = 0; pby < vectorB.size(); pby++) {
+                for (int pbx = 0; pbx < vectorB[pby].size(); pbx++) {
+                    if (vectorB[pby][pbx] == 1) {
+                        odl_min = std::min(odl_min, distances(pay, pax, pby,pbx, distanceType));
                     }
-                } else {
-                    odl_min = 0;
                 }
-                measure[i] += odl_min;
             }
+            res += odl_min;
         }
     }
+    return res;
+}
+
+void Matrix::dissimilarity(const std::vector<std::vector<int>>& vector, distance distance) {
+    std::vector measure(patternVectors.size(), 0);
 
     for (int i = 0; i < patternVectors.size(); i++) {
-        for (int pay = 0; pay < patternVectors[i].size(); pay++) {
-            for (int pax = 0; pax < patternVectors[i][pay].size(); pax++) {
-                int odl_min = INT_MAX;
-                if (patternVectors[i][pay][pax] == 1) {
-                    for (int pby = 0; pby < vector.size(); pby++) {
-                        for (int pbx = 0; pbx < vector[pby].size(); pbx++) {
-                            if (vector[pby][pbx] == 1) {
-                                if (const int distance_current = abs(pay - pby) + abs(pax - pbx); distance_current < odl_min)
-                                    odl_min = distance_current;
-                            }
-                        }
-                    }
-                }else {
-                    odl_min = 0;
-                }
-                measure[i] += odl_min;
-            }
-        }
+        measure[i] =
+            sumMinDistances(vector, patternVectors[i], distance) +
+            sumMinDistances(patternVectors[i],vector, distance);
     }
+
    for (const auto m : measure) {
        std::cout << m << std::endl;
    }
